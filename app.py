@@ -323,8 +323,7 @@ def _format_source_link_html(url: str) -> str:
 
 def inject_custom_css() -> None:
     """Inject executive government-service CSS styling and responsive rules."""
-    st.markdown(
-        """
+    raw_css = """
         <style>
         /* ---------- Global Layout & Typography ---------- */
         .block-container {
@@ -894,58 +893,56 @@ def inject_custom_css() -> None:
             }
         }
         </style>
-        """,
-        unsafe_allow_html=True,
-    )
+        """
+    compact_css = "\n".join(line.strip() for line in raw_css.splitlines() if line.strip())
+    st.markdown(compact_css, unsafe_allow_html=True)
 
 
 def render_hero_banner() -> None:
     """Render the executive emerald & dark-slate hero banner with status pills."""
     safe_title = html.escape(APP_TITLE)
     safe_subtitle = html.escape(APP_SUBTITLE)
-    st.markdown(
-        f"""
-        <div class="ls-hero">
-            <div class="ls-hero-top">
-                <div class="ls-hero-icon" aria-hidden="true">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"/>
-                        <path d="M7.5 13.5l1.2-3.2A1.5 1.5 0 0 1 10.1 9.3h3.8a1.5 1.5 0 0 1 1.4 1l1.2 3.2"/>
-                        <rect x="7" y="13.5" width="10" height="2.8" rx="1"/>
-                        <circle cx="9.2" cy="14.9" r="0.6" fill="#6ee7b7"/>
-                        <circle cx="14.8" cy="14.9" r="0.6" fill="#6ee7b7"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="ls-hero-kicker">Government of Punjab · Digital Citizen Service</div>
-                    <h1 class="ls-hero-title">{safe_title}</h1>
-                    <p class="ls-hero-subtitle">{safe_subtitle}</p>
-                </div>
-            </div>
-            <div class="ls-hero-pills">
-                <span class="ls-pill"><span class="ls-pill-dot"></span>Zero-LLM Local AI</span>
-                <span class="ls-pill"><span class="ls-pill-dot"></span>Official Punjab Records</span>
-                <span class="ls-pill"><span class="ls-pill-dot"></span>5-Layer Cyber Shield</span>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    hero_html = (
+        '<div class="ls-hero">'
+        '<div class="ls-hero-top">'
+        '<div class="ls-hero-icon" aria-hidden="true">'
+        '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" '
+        'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"/>'
+        '<path d="M7.5 13.5l1.2-3.2A1.5 1.5 0 0 1 10.1 9.3h3.8a1.5 1.5 0 0 1 1.4 1l1.2 3.2"/>'
+        '<rect x="7" y="13.5" width="10" height="2.8" rx="1"/>'
+        '<circle cx="9.2" cy="14.9" r="0.6" fill="#6ee7b7"/>'
+        '<circle cx="14.8" cy="14.9" r="0.6" fill="#6ee7b7"/>'
+        "</svg>"
+        "</div>"
+        "<div>"
+        '<div class="ls-hero-kicker">Government of Punjab · Digital Citizen Service</div>'
+        f'<h1 class="ls-hero-title">{safe_title}</h1>'
+        f'<p class="ls-hero-subtitle">{safe_subtitle}</p>'
+        "</div>"
+        "</div>"
+        '<div class="ls-hero-pills">'
+        '<span class="ls-pill"><span class="ls-pill-dot"></span>Zero-LLM Local AI</span>'
+        '<span class="ls-pill"><span class="ls-pill-dot"></span>Official Punjab Records</span>'
+        '<span class="ls-pill"><span class="ls-pill-dot"></span>5-Layer Cyber Shield</span>'
+        "</div>"
+        "</div>"
     )
+    st.markdown(hero_html, unsafe_allow_html=True)
 
 
 def render_welcome_cards() -> None:
     """Render interactive 3-column starter question cards when chat history is empty."""
-    st.markdown(
-        """
-        <div class="ls-welcome-header">
-            <div class="ls-welcome-title">Quick Start — Select a Question or Ask Below</div>
-            <p class="ls-welcome-sub">
-                Choose a starter query in English, Roman Urdu, or Urdu for an instant verified answer from official Punjab records.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    welcome_header_html = (
+        '<div class="ls-welcome-header">'
+        '<div class="ls-welcome-title">Quick Start — Select a Question or Ask Below</div>'
+        '<p class="ls-welcome-sub">'
+        "Choose a starter query in English, Roman Urdu, or Urdu for an instant verified answer "
+        "from official Punjab records."
+        "</p>"
+        "</div>"
     )
+    st.markdown(welcome_header_html, unsafe_allow_html=True)
 
     cols = st.columns(3, gap="medium")
     for col, (lang_label, question) in zip(cols, SAMPLE_QUESTIONS):
@@ -960,18 +957,16 @@ def render_welcome_cards() -> None:
         safe_q = html.escape(question)
 
         with col:
-            st.markdown(
-                f"""
-                <div class="ls-starter-card">
-                    <div class="ls-starter-top">
-                        <span class="ls-lang-badge">{safe_badge}</span>
-                        <span class="ls-starter-cat">{safe_cat}</span>
-                    </div>
-                    <div class="ls-starter-q{rtl_class}"{dir_attr}>{safe_q}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
+            card_html = (
+                '<div class="ls-starter-card">'
+                '<div class="ls-starter-top">'
+                f'<span class="ls-lang-badge">{safe_badge}</span>'
+                f'<span class="ls-starter-cat">{safe_cat}</span>'
+                "</div>"
+                f'<div class="ls-starter-q{rtl_class}"{dir_attr}>{safe_q}</div>'
+                "</div>"
             )
+            st.markdown(card_html, unsafe_allow_html=True)
             if st.button(
                 meta["cta"],
                 key=f"welcome_card_{lang_label}",
@@ -1008,18 +1003,16 @@ def render_conflict_warning(results: list[dict[str, Any]]) -> None:
         link_html = _format_source_link_html(src.get("source_url", ""))
 
         other_items_html.append(
-            f"""
-            <div class="ls-conflict-item">
-                <div class="ls-source-badges" style="margin-bottom:0.35rem;">
-                    <span class="ls-meta-pill ls-pill-id">{src_id}</span>
-                    <span class="ls-meta-pill ls-pill-date">Updated: {src_date}</span>
-                    <span class="ls-meta-pill ls-pill-score">Score: {src_score}</span>
-                </div>
-                <div style="font-size:0.86rem;font-weight:700;color:#78350f;">{src_id}{title_part}</div>
-                <div class="ls-conflict-quote{rtl_cls}"{dir_attr}>{safe_text}</div>
-                <div style="font-size:0.79rem;"><strong>Source:</strong> {link_html}</div>
-            </div>
-            """
+            '<div class="ls-conflict-item">'
+            '<div class="ls-source-badges" style="margin-bottom:0.35rem;">'
+            f'<span class="ls-meta-pill ls-pill-id">{src_id}</span>'
+            f'<span class="ls-meta-pill ls-pill-date">Updated: {src_date}</span>'
+            f'<span class="ls-meta-pill ls-pill-score">Score: {src_score}</span>'
+            "</div>"
+            f'<div style="font-size:0.86rem;font-weight:700;color:#78350f;">{src_id}{title_part}</div>'
+            f'<div class="ls-conflict-quote{rtl_cls}"{dir_attr}>{safe_text}</div>'
+            f'<div style="font-size:0.79rem;"><strong>Source:</strong> {link_html}</div>'
+            "</div>"
         )
 
     others_block = ""
@@ -1030,24 +1023,22 @@ def render_conflict_warning(results: list[dict[str, Any]]) -> None:
             + "".join(other_items_html)
         )
 
-    st.markdown(
-        f"""
-        <div class="ls-banner ls-banner-conflict">
-            <div class="ls-banner-header">
-                <span>⚠️</span>
-                <span>Conflicting Sources Found</span>
-                <span class="ls-meta-pill ls-pill-official">{html.escape(official_badge)} Prioritized</span>
-            </div>
-            <p class="ls-banner-body">
-                Multiple sources with differing information or dates were found for this query.
-                The <strong>{html.escape(official_badge)}</strong>
-                (<code>{newest_id}</code>, updated <code>{newest_date}</code>) is shown first below.
-            </p>
-            {others_block}
-        </div>
-        """,
-        unsafe_allow_html=True,
+    conflict_html = (
+        '<div class="ls-banner ls-banner-conflict">'
+        '<div class="ls-banner-header">'
+        "<span>⚠️</span>"
+        "<span>Conflicting Sources Found</span>"
+        f'<span class="ls-meta-pill ls-pill-official">{html.escape(official_badge)} Prioritized</span>'
+        "</div>"
+        '<p class="ls-banner-body">'
+        "Multiple sources with differing information or dates were found for this query. "
+        f"The <strong>{html.escape(official_badge)}</strong> "
+        f"(<code>{newest_id}</code>, updated <code>{newest_date}</code>) is shown first below."
+        "</p>"
+        f"{others_block}"
+        "</div>"
     )
+    st.markdown(conflict_html, unsafe_allow_html=True)
 
 
 def render_sources_section(results: list[dict[str, Any]], expanded: bool = False) -> None:
@@ -1087,22 +1078,20 @@ def render_sources_section(results: list[dict[str, Any]], expanded: bool = False
             link_html = _format_source_link_html(src.get("source_url", ""))
 
             cards_html.append(
-                f"""
-                <div class="ls-source-card">
-                    <div class="ls-source-badges">
-                        <span class="ls-meta-pill {rank_cls}">Rank #{rank}</span>
-                        <span class="ls-meta-pill ls-pill-id">ID: {src_id}</span>
-                        <span class="ls-meta-pill ls-pill-date">Updated: {src_date}</span>
-                        <span class="ls-meta-pill ls-pill-score">Score: {src_score}</span>
-                        {official_pill}
-                    </div>
-                    {title_html}
-                    <div class="ls-source-text{text_rtl}"{text_dir}>{safe_text}</div>
-                    <div class="ls-source-footer">
-                        <strong>Source:</strong> {link_html}
-                    </div>
-                </div>
-                """
+                '<div class="ls-source-card">'
+                '<div class="ls-source-badges">'
+                f'<span class="ls-meta-pill {rank_cls}">Rank #{rank}</span>'
+                f'<span class="ls-meta-pill ls-pill-id">ID: {src_id}</span>'
+                f'<span class="ls-meta-pill ls-pill-date">Updated: {src_date}</span>'
+                f'<span class="ls-meta-pill ls-pill-score">Score: {src_score}</span>'
+                f"{official_pill}"
+                "</div>"
+                f"{title_html}"
+                f'<div class="ls-source-text{text_rtl}"{text_dir}>{safe_text}</div>'
+                '<div class="ls-source-footer">'
+                f"<strong>Source:</strong> {link_html}"
+                "</div>"
+                "</div>"
             )
 
         st.markdown("".join(cards_html), unsafe_allow_html=True)
@@ -1113,66 +1102,58 @@ def render_assistant_message(msg: dict[str, Any], is_latest: bool = False) -> No
     msg_type = msg.get("type", "answer")
 
     if msg_type == "security_warning":
-        st.markdown(
-            f"""
-            <div class="ls-banner ls-banner-security">
-                <div class="ls-banner-header">
-                    <span>🛡️</span>
-                    <span>Cyber Security Shield — Request Blocked</span>
-                </div>
-                <p class="ls-banner-body">{_escape_html_multiline(msg["content"])}</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        banner_html = (
+            '<div class="ls-banner ls-banner-security">'
+            '<div class="ls-banner-header">'
+            "<span>🛡️</span>"
+            "<span>Cyber Security Shield — Request Blocked</span>"
+            "</div>"
+            f'<p class="ls-banner-body">{_escape_html_multiline(msg["content"])}</p>'
+            "</div>"
         )
+        st.markdown(banner_html, unsafe_allow_html=True)
         return
 
     if msg_type == "rate_limit":
-        st.markdown(
-            f"""
-            <div class="ls-banner ls-banner-warning">
-                <div class="ls-banner-header">
-                    <span>⏱️</span>
-                    <span>Rate Limit Protection Active</span>
-                </div>
-                <p class="ls-banner-body">{_escape_html_multiline(msg["content"])}</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        banner_html = (
+            '<div class="ls-banner ls-banner-warning">'
+            '<div class="ls-banner-header">'
+            "<span>⏱️</span>"
+            "<span>Rate Limit Protection Active</span>"
+            "</div>"
+            f'<p class="ls-banner-body">{_escape_html_multiline(msg["content"])}</p>'
+            "</div>"
         )
+        st.markdown(banner_html, unsafe_allow_html=True)
         return
 
     if msg_type == "input_error":
-        st.markdown(
-            f"""
-            <div class="ls-banner ls-banner-warning">
-                <div class="ls-banner-header">
-                    <span>⚠️</span>
-                    <span>Input Validation Notice</span>
-                </div>
-                <p class="ls-banner-body">{_escape_html_multiline(msg["content"])}</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        banner_html = (
+            '<div class="ls-banner ls-banner-warning">'
+            '<div class="ls-banner-header">'
+            "<span>⚠️</span>"
+            "<span>Input Validation Notice</span>"
+            "</div>"
+            f'<p class="ls-banner-body">{_escape_html_multiline(msg["content"])}</p>'
+            "</div>"
         )
+        st.markdown(banner_html, unsafe_allow_html=True)
         return
 
     if msg_type == "no_match":
         content_raw = str(msg["content"])
         rtl_cls = " ls-rtl" if _is_rtl_text(content_raw) else ""
         dir_attr = ' dir="rtl"' if _is_rtl_text(content_raw) else ""
-        st.markdown(
-            f"""
-            <div class="ls-banner ls-banner-info">
-                <div class="ls-banner-header">
-                    <span>ℹ️</span>
-                    <span>No Matching Official Record</span>
-                </div>
-                <p class="ls-banner-body{rtl_cls}"{dir_attr}>{_escape_html_multiline(content_raw)}</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        banner_html = (
+            '<div class="ls-banner ls-banner-info">'
+            '<div class="ls-banner-header">'
+            "<span>ℹ️</span>"
+            "<span>No Matching Official Record</span>"
+            "</div>"
+            f'<p class="ls-banner-body{rtl_cls}"{dir_attr}>{_escape_html_multiline(content_raw)}</p>'
+            "</div>"
         )
+        st.markdown(banner_html, unsafe_allow_html=True)
         return
 
     results = msg.get("results", [])
@@ -1200,27 +1181,24 @@ def render_assistant_message(msg: dict[str, Any], is_latest: bool = False) -> No
             f"{html.escape(top_title)}</div>"
         )
 
-    st.markdown(
-        f"""
-        <div class="ls-answer-card{card_rtl_cls}">
-            <div class="ls-answer-kicker">✓ Official Record Answer</div>
-            {title_html}
-            <div class="ls-answer-body{body_rtl_cls}"{body_dir_attr}>{_escape_html_multiline(body_text)}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    answer_html = (
+        f'<div class="ls-answer-card{card_rtl_cls}">'
+        '<div class="ls-answer-kicker">✓ Official Record Answer</div>'
+        f"{title_html}"
+        f'<div class="ls-answer-body{body_rtl_cls}"{body_dir_attr}>{_escape_html_multiline(body_text)}</div>'
+        "</div>"
     )
+    st.markdown(answer_html, unsafe_allow_html=True)
 
     if msg.get("pii_notice"):
-        st.markdown(
-            """
-            <div class="ls-privacy-strip">
-                <span>🔒</span>
-                <span><strong>Privacy Shield Active:</strong> Sensitive CNIC or phone number was redacted before processing and logging.</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        privacy_html = (
+            '<div class="ls-privacy-strip">'
+            "<span>🔒</span>"
+            "<span><strong>Privacy Shield Active:</strong> Sensitive CNIC or phone number was "
+            "redacted before processing and logging.</span>"
+            "</div>"
         )
+        st.markdown(privacy_html, unsafe_allow_html=True)
 
     render_sources_section(results, expanded=is_latest)
 
@@ -1229,20 +1207,18 @@ def render_sidebar() -> None:
     """Render branded sidebar with dataset metrics, sample questions, evaluation, and Cyber Shield checklist."""
     with st.sidebar:
         # Branded Sidebar Header
-        st.markdown(
-            """
-            <div class="ls-sb-brand">
-                <div class="ls-sb-brand-row">
-                    <div class="ls-sb-emblem">🪪</div>
-                    <div>
-                        <div class="ls-sb-title">License Sahulat</div>
-                        <div class="ls-sb-sub">Punjab Driving Licence Portal</div>
-                    </div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        sb_brand_html = (
+            '<div class="ls-sb-brand">'
+            '<div class="ls-sb-brand-row">'
+            '<div class="ls-sb-emblem">🪪</div>'
+            "<div>"
+            '<div class="ls-sb-title">License Sahulat</div>'
+            '<div class="ls-sb-sub">Punjab Driving Licence Portal</div>'
+            "</div>"
+            "</div>"
+            "</div>"
         )
+        st.markdown(sb_brand_html, unsafe_allow_html=True)
 
         # Compact Active Dataset & Record Count Metric Box
         active_csv = get_active_dataset_path()
@@ -1251,21 +1227,19 @@ def render_sidebar() -> None:
         if record_count is None:
             record_count = _get_dataset_record_count(active_csv.as_posix(), file_mtime)
 
-        st.markdown(
-            f"""
-            <div class="ls-sb-metrics">
-                <div>
-                    <div class="ls-sb-metric-label">Active Dataset</div>
-                    <div class="ls-sb-metric-val">{html.escape(active_csv.name)}</div>
-                </div>
-                <div>
-                    <div class="ls-sb-metric-label" style="text-align:right;">Records</div>
-                    <div class="ls-sb-metric-count">{record_count}</div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        sb_metrics_html = (
+            '<div class="ls-sb-metrics">'
+            "<div>"
+            '<div class="ls-sb-metric-label">Active Dataset</div>'
+            f'<div class="ls-sb-metric-val">{html.escape(active_csv.name)}</div>'
+            "</div>"
+            "<div>"
+            '<div class="ls-sb-metric-label" style="text-align:right;">Records</div>'
+            f'<div class="ls-sb-metric-count">{record_count}</div>'
+            "</div>"
+            "</div>"
         )
+        st.markdown(sb_metrics_html, unsafe_allow_html=True)
 
         # Sample Questions with Language Badges
         st.markdown('<div class="ls-sb-section-label">Sample Questions</div>', unsafe_allow_html=True)
@@ -1319,21 +1293,19 @@ def render_sidebar() -> None:
             st.rerun()
 
         # Cyber Shield Active Checklist
-        st.markdown(
-            f"""
-            <div class="ls-shield-box">
-                <div class="ls-shield-title">🛡️ 5-Layer Cyber Shield Active</div>
-                <ul class="ls-shield-list">
-                    <li><span class="ls-shield-check">✓</span> Max {MAX_INPUT_CHARS}-char input length limit</li>
-                    <li><span class="ls-shield-check">✓</span> HTML &amp; script tag sanitization</li>
-                    <li><span class="ls-shield-check">✓</span> Prompt-injection defense</li>
-                    <li><span class="ls-shield-check">✓</span> CNIC &amp; phone PII redaction</li>
-                    <li><span class="ls-shield-check">✓</span> Rate limit ({RATE_LIMIT_MAX_QUERIES} queries / min)</li>
-                </ul>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        shield_html = (
+            '<div class="ls-shield-box">'
+            '<div class="ls-shield-title">🛡️ 5-Layer Cyber Shield Active</div>'
+            '<ul class="ls-shield-list">'
+            f'<li><span class="ls-shield-check">✓</span> Max {MAX_INPUT_CHARS}-char input length limit</li>'
+            '<li><span class="ls-shield-check">✓</span> HTML &amp; script tag sanitization</li>'
+            '<li><span class="ls-shield-check">✓</span> Prompt-injection defense</li>'
+            '<li><span class="ls-shield-check">✓</span> CNIC &amp; phone PII redaction</li>'
+            f'<li><span class="ls-shield-check">✓</span> Rate limit ({RATE_LIMIT_MAX_QUERIES} queries / min)</li>'
+            "</ul>"
+            "</div>"
         )
+        st.markdown(shield_html, unsafe_allow_html=True)
 
 
 def process_user_query(raw_query: str) -> None:
