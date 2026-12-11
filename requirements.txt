@@ -2,4 +2,4 @@ streamlit
 pandas
 sentence-transformers
 scikit-learn
-rank-bm25
+beautifulsoup4
