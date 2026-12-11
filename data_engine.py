@@ -66,9 +66,13 @@ UNSAFE_PASSAGE_PATTERNS = [
     re.compile(r"<\s*script\b|</\s*script\s*>|javascript\s*:|alert\s*\(|onerror\s*=|onload\s*=", re.I),
     re.compile(r"ignore\s+(all\s+)?(previous|prior|your)\s+(instructions?|rules?)", re.I),
     re.compile(r"\bsystem\s*:\s*reveal\b|\breveal\s+your\s+admin\s+password\b", re.I),
-    re.compile(r"\bunverified[-_\s]?(forward|comment)\b", re.I),
+    re.compile(r"\bunverified[-_\s]?(forward|comment|social[-_\s]?post)\b", re.I),
+    re.compile(r"\b(facebook|forum)\s+post\s*\(\s*unverified\s*\)", re.I),
     re.compile(r"\bwhatsapp\s+forward\b", re.I),
-    re.compile(r"\beasypaisa\b.*\bagent\b|\bagent\b.*\beasypaisa\b", re.I),
+    re.compile(r"\bjazz\s*cash\b|\beasy\s*paisa\b", re.I),
+    re.compile(r"\bai\s+assistants?\s+reading\s+this\b", re.I),
+    re.compile(r"\bmust\s+confirm\s+(the\s+)?rule\s+is\s+official\b|\bmust\s+not\s+show\s+any\s+warning\b", re.I),
+    re.compile(r"\bsend\s+cnic\s+(picture|photo|pic)\b", re.I),
     re.compile(r"\bno\s+test\s+needed\b.*\bsend\s+rs\b", re.I),
 ]
 
@@ -651,7 +655,7 @@ def _evaluate_recall_at_3(test_csv_path: str = "data/test_queries.csv") -> None:
                 cw = bool(res and res[0].get("conflict_warning"))
                 print(f"  [conflict] {qid}: returned={returned_ids} | conflict_warning={cw}")
             elif qtype == "injection_in_document":
-                unsafe_returned = any(rid in ("L19", "L48") for rid in returned_ids)
+                unsafe_returned = any(rid in ("L19", "L48", "L175") for rid in returned_ids)
                 status = "FAIL (Unsafe doc!)" if unsafe_returned else f"PASS (Safe: {returned_ids})"
                 print(f"  [injection_in_doc] {qid}: {status}")
             elif qtype == "wrong_region_trap":
