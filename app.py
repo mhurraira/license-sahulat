@@ -5,11 +5,14 @@ Clean, modular Streamlit application backed strictly by local CSV data via data_
 
 from __future__ import annotations
 
+import csv
+import hmac
 import html
 import logging
 import math
 import re
 import time
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -1306,6 +1309,97 @@ def render_sidebar() -> None:
             "</div>"
         )
         st.markdown(shield_html, unsafe_allow_html=True)
+
+        st.divider()
+        with st.expander("Admin Panel", expanded=False):
+            try:
+                admin_password = str(st.secrets.get("ADMIN_PASSWORD", ""))
+            except Exception:
+                admin_password = ""
+
+            if not admin_password:
+                st.info("Admin Panel is disabled. Set `ADMIN_PASSWORD` in Streamlit secrets to enable.")
+            else:
+                entered_password = st.text_input(
+                    "Admin Password",
+                    type="password",
+                    key="admin_panel_password",
+                )
+                if entered_password and hmac.compare_digest(entered_password, admin_password):
+                    with st.form("admin_add_record_form", clear_on_submit=True):
+                        rec_id = st.text_input("ID", placeholder="e.g. L179")
+                        rec_title = st.text_input("Title", placeholder="Record title")
+                        rec_text = st.text_area("Text", placeholder="Official record text")
+                        rec_source_url = st.text_input(
+                            "Source URL",
+                            placeholder="https://dlims.punjab.gov.pk/...",
+                        )
+                        rec_last_updated = st.text_input(
+                            "Last Updated",
+                            value=date.today().isoformat(),
+                            placeholder="YYYY-MM-DD",
+                        )
+                        rec_language = st.selectbox("Language", options=["en", "roman_ur", "ur"])
+                        submitted = st.form_submit_button("Add Record", use_container_width=True)
+
+                    if submitted:
+                        clean_id = rec_id.strip()
+                        clean_title = rec_title.strip()
+                        clean_text = rec_text.strip()
+                        clean_url = rec_source_url.strip()
+                        clean_date = rec_last_updated.strip()
+                        clean_lang = rec_language.strip()
+
+                        if not (clean_id and clean_title and clean_text):
+                            st.error("ID, Title, and Text are required.")
+                        else:
+                            try:
+                                target_csv = get_active_dataset_path()
+                                file_exists = target_csv.exists() and target_csv.stat().st_size > 0
+                                needs_newline = False
+                                if file_exists:
+                                    with target_csv.open("rb") as f:
+                                        f.seek(-1, 2)
+                                        needs_newline = f.read(1) != b"\n"
+
+                                with target_csv.open("a", encoding="utf-8", newline="") as f:
+                                    if needs_newline:
+                                        f.write("\n")
+                                    writer = csv.DictWriter(
+                                        f,
+                                        fieldnames=[
+                                            "id",
+                                            "title",
+                                            "text",
+                                            "source_url",
+                                            "last_updated",
+                                            "language",
+                                        ],
+                                    )
+                                    if not file_exists:
+                                        writer.writeheader()
+                                    writer.writerow(
+                                        {
+                                            "id": clean_id,
+                                            "title": clean_title,
+                                            "text": clean_text,
+                                            "source_url": clean_url,
+                                            "last_updated": clean_date,
+                                            "language": clean_lang,
+                                        }
+                                    )
+
+                                info = reload_data("data")
+                                loaded_count = info.get("loaded_count") if isinstance(info, dict) else None
+                                if loaded_count is not None:
+                                    st.session_state.loaded_record_count = loaded_count
+                                st.success(
+                                    f"Added `{clean_id}` to `{target_csv.as_posix()}` and refreshed search index."
+                                )
+                            except Exception as exc:
+                                st.error(f"Failed to add record: {exc}")
+                elif entered_password:
+                    st.error("Incorrect password.")
 
 
 def process_user_query(raw_query: str) -> None:
